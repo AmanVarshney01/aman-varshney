@@ -8,6 +8,12 @@ export const projects: Project[] = [
 		liveLink: 'https://better-t-stack.dev'
 	},
 	{
+		name: 'Not yet.',
+		description:
+			'A countdown app for iOS and Android with custom faces, home-screen widgets, shared moments, and memory capsules.',
+		liveLink: 'https://notyet.amanv.dev'
+	},
+	{
 		name: 'tcut',
 		description:
 			'Script terminal sessions in TypeScript and render them to MP4, GIF, SVG or HTML, identical every time.',
