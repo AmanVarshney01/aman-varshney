@@ -1,0 +1,164 @@
+---
+import { games } from '../lib/games'
+
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+---
+
+<game-library class="block">
+	<div hidden data-controls class="mb-4 items-center gap-4">
+		<input type="search" class="min-w-0" placeholder="search games" aria-label="Search games" />
+		<div role="group" aria-label="Platform" class="flex gap-4">
+			{
+				['all', 'PS5', 'PS4'].map((platform) => (
+					<button type="button" value={platform} aria-pressed={platform === 'all'}>
+						{platform}
+					</button>
+				))
+			}
+		</div>
+	</div>
+	<div class="text-muted flex justify-between gap-3 font-mono text-xs">
+		<span role="status">{games.length} games</span>
+		<span>trophy progress</span>
+	</div>
+	<ul class="divide-border divide-y">
+		{
+			games.map(({ title, platform, lastPlayed, hours, trophies }) => (
+				<li data-title={title} data-platform={platform}>
+					<details>
+						<summary class="flex cursor-pointer items-center justify-between gap-3 py-3 font-mono">
+							<span>
+								<span class="text-bright block text-sm">{title}</span>
+								<span class="text-muted flex flex-wrap gap-x-2 text-xs">
+									{platform}
+									<time datetime={lastPlayed}>
+										<span class="sr-only">Last played </span>
+										{date.format(new Date(lastPlayed))}
+									</time>
+									{hours != null && <span>{hours}h</span>}
+								</span>
+							</span>
+							<span class="text-muted flex shrink-0 items-center gap-2 text-xs">
+								{trophies ? (
+									<>
+										<span aria-hidden="true" class="track bg-border h-2 w-12 sm:w-24">
+											<span
+												class="bg-foreground block h-full"
+												style={{ width: trophies.progress + '%' }}
+											/>
+										</span>
+										<span class="text-foreground w-[4ch] text-right">
+											<span class="sr-only">Trophy progress </span>
+											{trophies.progress}%
+										</span>
+									</>
+								) : (
+									'unknown'
+								)}
+								<span class="chevron" aria-hidden="true">
+									❯
+								</span>
+							</span>
+						</summary>
+						<p class="text-muted pb-3 text-sm">
+							{trophies ? (
+								<>
+									<span class="text-foreground">
+										{trophies.total} {trophies.total === 1 ? 'trophy' : 'trophies'}
+									</span>
+									{' · '}
+									{trophies.gold} gold · {trophies.silver} silver · {trophies.bronze} bronze
+								</>
+							) : (
+								'The library doesn’t specify which Call of Duty this was, so I couldn’t match its trophies.'
+							)}
+						</p>
+					</details>
+				</li>
+			))
+		}
+	</ul>
+	<p hidden data-empty class="text-muted mt-4 text-sm">
+		No matching games. Try another title or platform.
+	</p>
+</game-library>
+
+<style>
+	[data-controls]:not([hidden]) {
+		display: flex;
+	}
+
+	button {
+		color: var(--color-muted);
+	}
+
+	button:hover,
+	button[aria-pressed='true'] {
+		color: var(--color-bright);
+	}
+
+	button[aria-pressed='true'] {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	details[open] .chevron {
+		transform: rotate(90deg);
+	}
+
+	summary:hover .chevron {
+		color: var(--color-bright);
+	}
+
+	.track {
+		mask-image: repeating-linear-gradient(to right, black 0 4px, transparent 4px 6px);
+	}
+</style>
+
+<script>
+	class GameLibrary extends HTMLElement {
+		connectedCallback() {
+			const search = this.querySelector('input')!
+			const platforms = this.querySelectorAll('button')
+			const rows = this.querySelectorAll('li')
+			const count = this.querySelector('[role="status"]')!
+			const empty = this.querySelector<HTMLElement>('[data-empty]')!
+
+			const normalize = (text: string) =>
+				text
+					.toLowerCase()
+					.normalize('NFD')
+					.replace(/[\p{M}\p{P}]/gu, '')
+			const filter = () => {
+				const query = normalize(search.value.trim())
+				const platform = this.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!.value
+				let matches = 0
+				for (const row of rows) {
+					row.hidden =
+						(platform !== 'all' && row.dataset.platform !== platform) ||
+						!normalize(row.dataset.title!).includes(query)
+					if (!row.hidden) matches++
+				}
+				count.textContent = matches + (matches === 1 ? ' game' : ' games')
+				empty.hidden = matches > 0
+			}
+
+			search.oninput = filter
+			for (const button of platforms) {
+				button.onclick = () => {
+					for (const option of platforms)
+						option.setAttribute('aria-pressed', String(option === button))
+					filter()
+				}
+			}
+			this.querySelector<HTMLElement>('[data-controls]')!.hidden = false
+			filter()
+		}
+	}
+
+	customElements.define('game-library', GameLibrary)
+</script>

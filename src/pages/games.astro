@@ -1,0 +1,35 @@
+---
+import GameLibrary from '../components/GameLibrary.astro'
+import Layout from '../layouts/Layout.astro'
+import { level, trophies, updated } from '../lib/games'
+---
+
+<Layout
+	title="Games | Aman Varshney"
+	description="My PlayStation library, with recent games and trophy progress on PS5 and PS4."
+>
+	<section class="node">
+		<h1>Games</h1>
+		<p class="text-muted mt-3 text-sm">
+			My PlayStation library as of <time datetime={updated}>
+				{new Date(updated).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+			</time>.
+		</p>
+	</section>
+
+	<section class="node">
+		<h2 class="node-label">trophies</h2>
+		<div class="flex items-baseline justify-between gap-3 font-mono">
+			<span class="text-bright text-sm">{trophies.total} trophies</span>
+			<span class="text-muted text-xs">level {level}</span>
+		</div>
+		<p class="text-muted text-sm">
+			{trophies.gold} gold · {trophies.silver} silver · {trophies.bronze} bronze
+		</p>
+	</section>
+
+	<section class="node">
+		<h2 class="node-label">library</h2>
+		<GameLibrary />
+	</section>
+</Layout>
