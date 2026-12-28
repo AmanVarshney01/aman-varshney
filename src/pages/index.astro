@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import { games } from '../lib/games'
 import { funProjects, projects } from '../lib/projects'
 ---
 
@@ -8,8 +7,8 @@ import { funProjects, projects } from '../lib/projects'
 	<section class="node">
 		<h1>Aman Varshney</h1>
 		<p class="text-muted mt-3">
-			Software engineer at Prisma. I made Better T Stack, a CLI that scaffolds 10k+ type-safe
-			TypeScript projects every month. Open source, terminals, and everything AI, from India.
+			Software engineer at Prisma. I made Better T Stack, a CLI that scaffolds 10k+ type-safe TypeScript
+			projects every month. Open source, terminals, and everything AI, from India.
 		</p>
 	</section>
 
@@ -91,24 +90,6 @@ import { funProjects, projects } from '../lib/projects'
 				))
 			}
 		</div>
-	</section>
-
-	<section class="node" id="games">
-		<div class="flex items-baseline justify-between gap-2 font-mono">
-			<h2 class="node-label">games</h2>
-			<a class="text-xs" href="/games">all {games.length} games →</a>
-		</div>
-		<p class="text-bright font-mono text-sm">Recently on PlayStation</p>
-		<ul class="text-muted mt-2 space-y-1 text-sm">
-			{
-				games.slice(0, 3).map(({ title, hours }) => (
-					<li class="flex items-baseline justify-between gap-4">
-						{title}
-						{hours != null && <span class="font-mono text-xs">{hours}h</span>}
-					</li>
-				))
-			}
-		</ul>
 	</section>
 
 	<section class="node">
